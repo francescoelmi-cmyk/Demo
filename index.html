@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contattaci</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+      padding: 40px;
+      width: 100%;
+      max-width: 480px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      color: #1a202c;
+      font-size: 28px;
+    }
+    .subtitle {
+      margin: 0 0 28px;
+      color: #718096;
+      font-size: 15px;
+    }
+    .field { margin-bottom: 18px; }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #2d3748;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid #cbd5e0;
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+    }
+    textarea { resize: vertical; min-height: 110px; }
+    .error {
+      color: #e53e3e;
+      font-size: 13px;
+      margin-top: 4px;
+      min-height: 16px;
+    }
+    button {
+      width: 100%;
+      padding: 13px;
+      background: #667eea;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover { background: #5568d3; }
+    button:disabled { background: #a0aec0; cursor: not-allowed; }
+    .success {
+      display: none;
+      background: #f0fff4;
+      border: 1px solid #9ae6b4;
+      color: #22543d;
+      padding: 14px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      font-size: 14px;
+    }
+    .success.visible { display: block; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Contattaci</h1>
+    <p class="subtitle">Compila il modulo e ti risponderemo al più presto.</p>
+
+    <div id="success" class="success" role="status">
+      Messaggio inviato con successo. Grazie!
+    </div>
+
+    <form id="contact-form" novalidate>
+      <div class="field">
+        <label for="name">Nome</label>
+        <input type="text" id="name" name="name" autocomplete="name" required />
+        <div class="error" data-error-for="name"></div>
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" autocomplete="email" required />
+        <div class="error" data-error-for="email"></div>
+      </div>
+
+      <div class="field">
+        <label for="subject">Oggetto</label>
+        <input type="text" id="subject" name="subject" required />
+        <div class="error" data-error-for="subject"></div>
+      </div>
+
+      <div class="field">
+        <label for="message">Messaggio</label>
+        <textarea id="message" name="message" required></textarea>
+        <div class="error" data-error-for="message"></div>
+      </div>
+
+      <button type="submit">Invia messaggio</button>
+    </form>
+  </main>
+
+  <script>
+    const form = document.getElementById('contact-form');
+    const success = document.getElementById('success');
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    function setError(field, message) {
+      const el = form.querySelector(`[data-error-for="${field}"]`);
+      if (el) el.textContent = message;
+    }
+
+    function validate(data) {
+      let valid = true;
+      ['name', 'email', 'subject', 'message'].forEach(f => setError(f, ''));
+
+      if (!data.name.trim()) { setError('name', 'Inserisci il tuo nome.'); valid = false; }
+      if (!data.email.trim()) { setError('email', 'Inserisci la tua email.'); valid = false; }
+      else if (!emailRegex.test(data.email)) { setError('email', 'Email non valida.'); valid = false; }
+      if (!data.subject.trim()) { setError('subject', "Inserisci l'oggetto."); valid = false; }
+      if (!data.message.trim()) { setError('message', 'Scrivi un messaggio.'); valid = false; }
+      else if (data.message.trim().length < 10) { setError('message', 'Almeno 10 caratteri.'); valid = false; }
+
+      return valid;
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      success.classList.remove('visible');
+
+      const data = {
+        name: form.name.value,
+        email: form.email.value,
+        subject: form.subject.value,
+        message: form.message.value,
+      };
+
+      if (!validate(data)) return;
+
+      success.classList.add('visible');
+      form.reset();
+      success.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  </script>
+</body>
+</html>
